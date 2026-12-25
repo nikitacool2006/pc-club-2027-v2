@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Мои брони — CyberArena{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <h1><i class="fa-solid fa-ticket"></i> Мои бронирования</h1>
+</section>
+
+{% if bookings %}
+    <div class="bookings-list">
+        {% for b in bookings %}
+            <div class="booking-card status-{{ b.status }}">
+                <div class="booking-head">
+                    <div class="booking-title">
+                        <strong>Бронь #{{ b.id }}</strong>
+                        <span class="badge {{ 'free' if b.status == 'active' else ('maintenance' if b.status == 'cancelled' else 'busy') }}">{{ b.status }}</span>
+                    </div>
+                    <div class="price">{{ b.total_price }} ₽</div>
+                </div>
+                <div class="booking-details">
+                    <span><i class="fa-solid fa-layer-group"></i> {{ b.zone_name }}</span>
+                    <span><i class="fa-solid fa-desktop"></i> ПК #{{ b.pc_number }}</span>
+                    <span><i class="fa-solid fa-tag"></i> {{ b.tariff_name }}</span>
+                </div>
+                <div class="booking-time">
+                    <i class="fa-regular fa-clock"></i> {{ b.start_time }} — {{ b.end_time }}
+                </div>
+                <div class="booking-orders">
+                    <b><i class="fa-solid fa-mug-hot"></i> Заказы из бара:</b>
+                    {% if b.orders %}
+                        <ul>
+                        {% for o in b.orders %}
+                            <li>{{ o.item_name }} × {{ o.quantity }} — <span class="price">{{ o.price }} ₽</span></li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <span class="muted">нет</span>
+                    {% endif %}
+                </div>
+                {% if b.status == 'active' %}
+                    <div class="booking-actions">
+                        <button class="btn-secondary" onclick="addOrder({{ b.id }})"><i class="fa-solid fa-cart-plus"></i> Заказать из бара</button>
+                        <button class="btn-danger" onclick="cancelBooking({{ b.id }})"><i class="fa-solid fa-xmark"></i> Отменить бронь</button>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-ghost"></i>
+        <p>У вас пока нет бронирований.</p>
+        <a href="{{ url_for('index') }}" class="btn-primary">Забронировать ПК</a>
+    </div>
+{% endif %}
+{% endblock %}
